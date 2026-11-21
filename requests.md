@@ -1,6 +1,6 @@
 # Приклади запитів — ArmStore (Заняття 1.1)
 
-Застосунок має бути запущений (клас `ArmstoreApplication`, порт 8080).
+Застосунок має бути запущений: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`) або клас `ArmstoreApplication` в IDE. Порт 8080.
 
 На цьому етапі є лише **два GET-ендпоінти** (перегляд). Дані задаються в `EquipmentSeeder`.
 

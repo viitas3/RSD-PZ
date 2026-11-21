@@ -34,6 +34,6 @@ com.ua.armstore
 ## Запуск
 
 Відкрити проєкт в IntelliJ IDEA (як Maven-проєкт) і запустити `ArmstoreApplication`,
-або з терміналу: `mvn spring-boot:run`.
+або з терміналу: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`). Тести: `./mvnw test`.
 
 Приклади запитів — у [requests.md](requests.md).
