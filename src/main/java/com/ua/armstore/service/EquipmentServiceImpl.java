@@ -6,6 +6,7 @@ import com.ua.armstore.repository.EquipmentRepository;
 import com.ua.armstore.service.mapper.EquipmentMapper;
 import com.ua.armstore.web.dto.EquipmentCardDto;
 import com.ua.armstore.web.dto.EquipmentDetailDto;
+import com.ua.armstore.web.dto.EquipmentRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,8 +23,11 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
-    public List<EquipmentCardDto> findAll() {
-        return repository.findAll().stream().map(mapper::toCard).toList();
+    public List<EquipmentCardDto> findAll(String category) {
+        List<Equipment> items = (category == null || category.isBlank())
+                ? repository.findAll()
+                : repository.findByCategory(category);
+        return items.stream().map(mapper::toCard).toList();
     }
 
     @Override
@@ -31,5 +35,28 @@ public class EquipmentServiceImpl implements EquipmentService {
         Equipment equipment = repository.findById(id)
                 .orElseThrow(() -> new EquipmentNotFoundException(id));
         return mapper.toDetail(equipment);
+    }
+
+    @Override
+    public EquipmentDetailDto create(EquipmentRequest request) {
+        Equipment equipment = mapper.toDomain(request);
+        equipment.setId(null);                       // id призначить репозиторій
+        return mapper.toDetail(repository.save(equipment));
+    }
+
+    @Override
+    public EquipmentDetailDto update(Long id, EquipmentRequest request) {
+        repository.findById(id)
+                .orElseThrow(() -> new EquipmentNotFoundException(id));   // 404, якщо немає
+        Equipment equipment = mapper.toDomain(request);
+        equipment.setId(id);                         // той самий id
+        return mapper.toDetail(repository.save(equipment));
+    }
+
+    @Override
+    public void delete(Long id) {
+        if (!repository.deleteById(id)) {
+            throw new EquipmentNotFoundException(id);
+        }
     }
 }

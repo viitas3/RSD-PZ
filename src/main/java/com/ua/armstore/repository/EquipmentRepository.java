@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface EquipmentRepository {
     List<Equipment> findAll();
+    List<Equipment> findByCategory(String category);
     Optional<Equipment> findById(Long id);
     Equipment save(Equipment equipment);
+    boolean deleteById(Long id);
 }

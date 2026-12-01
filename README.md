@@ -1,6 +1,9 @@
 # ArmStore — інтернет-магазин спорядження для армреслінгу
 
-Самостійна робота до заняття 1.1 (лише backend).
+Власний проєкт курсу «Розробка застосунків на Spring Boot» (лише backend).
+
+- **ПЗ 1.1** — два GET-ендпоінти.
+- **ПЗ 1.3** — повний CRUD + фільтр за категорією.
 
 **Стек:** Spring Boot 3.4.x, Java 21, Maven.
 
@@ -19,7 +22,7 @@ com.ua.armstore
 │   └── mapper/EquipmentMapper   — Equipment → DTO
 ├── web/
 │   ├── EquipmentController      — REST-ендпоінти
-│   └── dto/EquipmentCardDto, EquipmentDetailDto
+│   └── dto/EquipmentCardDto, EquipmentDetailDto, EquipmentRequest (вхідний, без id)
 ├── config/EquipmentSeeder       — початкові 5 записів
 └── exception/EquipmentNotFoundException — 404
 ```
@@ -28,8 +31,12 @@ com.ua.armstore
 
 | Метод | Шлях | Відповідь |
 |---|---|---|
-| GET | `/api/equipment` | масив карток `EquipmentCardDto` |
-| GET | `/api/equipment/{id}` | `EquipmentDetailDto` або 404 |
+| GET | `/api/equipment` | масив карток `EquipmentCardDto` (200) |
+| GET | `/api/equipment?category=...` | картки однієї категорії (200) |
+| GET | `/api/equipment/{id}` | `EquipmentDetailDto` (200) або 404 |
+| POST | `/api/equipment` | тіло `EquipmentRequest` → створений товар (201) |
+| PUT | `/api/equipment/{id}` | тіло `EquipmentRequest` → оновлений товар (200) або 404 |
+| DELETE | `/api/equipment/{id}` | 204 або 404 |
 
 ## Запуск
 

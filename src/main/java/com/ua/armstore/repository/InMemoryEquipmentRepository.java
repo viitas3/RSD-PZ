@@ -24,6 +24,14 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     }
 
     @Override
+    public List<Equipment> findByCategory(String category) {
+        return storage.values().stream()
+                .filter(e -> category.equalsIgnoreCase(e.getCategory()))
+                .sorted(Comparator.comparing(Equipment::getId))
+                .toList();
+    }
+
+    @Override
     public Optional<Equipment> findById(Long id) {
         return Optional.ofNullable(storage.get(id));
     }
@@ -35,5 +43,10 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
         }
         storage.put(equipment.getId(), equipment);
         return equipment;
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        return storage.remove(id) != null;
     }
 }
