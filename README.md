@@ -3,7 +3,7 @@
 Власний проєкт курсу «Розробка застосунків на Spring Boot» (лише backend).
 
 - **ПЗ 1.1** — два GET-ендпоінти.
-- **ПЗ 1.3** — повний CRUD + фільтр за категорією.
+- **ПЗ 1.3** — повний CRUD; нове поле `hand` (для якої руки) і фільтри за категорією та рукою.
 
 **Стек:** Spring Boot 3.4.x, Java 21, Maven.
 
@@ -32,7 +32,7 @@ com.ua.armstore
 | Метод | Шлях | Відповідь |
 |---|---|---|
 | GET | `/api/equipment` | масив карток `EquipmentCardDto` (200) |
-| GET | `/api/equipment?category=...` | картки однієї категорії (200) |
+| GET | `/api/equipment?category=...&hand=...` | фільтр за категорією та/або рукою, без урахування регістру (200) |
 | GET | `/api/equipment/{id}` | `EquipmentDetailDto` (200) або 404 |
 | POST | `/api/equipment` | тіло `EquipmentRequest` → створений товар (201) |
 | PUT | `/api/equipment/{id}` | тіло `EquipmentRequest` → оновлений товар (200) або 404 |

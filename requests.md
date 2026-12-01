@@ -14,10 +14,19 @@
 curl http://localhost:8080/api/equipment
 ```
 
-## 2. Перелік з фільтром за категорією (GET ?category= → 200)
+## 2. Фільтри (GET ?category= / ?hand= → 200)
+
+Поле `hand` — для якої руки спорядження: `Права`, `Ліва` або `Обидві`.
 
 ```bash
+# за категорією
 curl "http://localhost:8080/api/equipment?category=Рукоятки"
+
+# за рукою
+curl "http://localhost:8080/api/equipment?hand=Права"
+
+# обидва фільтри разом
+curl "http://localhost:8080/api/equipment?category=Ремені&hand=Права"
 ```
 
 ## 3. Один товар з деталями (GET /{id} → 200)
@@ -39,7 +48,8 @@ curl -i -X POST http://localhost:8080/api/equipment \
   -H "Content-Type: application/json" \
   -d '{ "name": "Рукоятка товста Fat Grip", "brand": "ArmForce", "price": 540.00,
         "category": "Рукоятки", "material": "Гума", "weightKg": 0.4,
-        "imageUrl": "/images/fat-grip.jpg", "description": "Насадка на гриф для розвитку хвату." }'
+        "imageUrl": "/images/fat-grip.jpg", "description": "Насадка на гриф для розвитку хвату.",
+        "hand": "Обидві" }'
 ```
 Очікувано: `HTTP/1.1 201`, у тілі — створений товар з новим `id` (6).
 
@@ -50,7 +60,8 @@ curl -i -X PUT http://localhost:8080/api/equipment/2 \
   -H "Content-Type: application/json" \
   -d '{ "name": "Рукоятка обертова Rolling Handle v2", "brand": "ArmForce", "price": 1250.00,
         "category": "Рукоятки", "material": "Сталь, гума", "weightKg": 1.2,
-        "imageUrl": "/images/rolling-handle.jpg", "description": "Оновлена версія рукоятки." }'
+        "imageUrl": "/images/rolling-handle.jpg", "description": "Оновлена версія рукоятки.",
+        "hand": "Права" }'
 ```
 
 ## 7. Оновити неіснуючий → 404

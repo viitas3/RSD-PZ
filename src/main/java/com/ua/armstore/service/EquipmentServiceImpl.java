@@ -23,11 +23,17 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
-    public List<EquipmentCardDto> findAll(String category) {
-        List<Equipment> items = (category == null || category.isBlank())
+    public List<EquipmentCardDto> findAll(String category, String hand) {
+        String cat = blankToNull(category);
+        String h = blankToNull(hand);
+        List<Equipment> items = (cat == null && h == null)
                 ? repository.findAll()
-                : repository.findByCategory(category);
+                : repository.findByFilters(cat, h);
         return items.stream().map(mapper::toCard).toList();
+    }
+
+    private static String blankToNull(String s) {
+        return (s == null || s.isBlank()) ? null : s;
     }
 
     @Override

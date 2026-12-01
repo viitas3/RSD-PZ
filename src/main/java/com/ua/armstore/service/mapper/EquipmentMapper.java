@@ -17,7 +17,7 @@ public class EquipmentMapper {
     public EquipmentDetailDto toDetail(Equipment e) {
         return new EquipmentDetailDto(e.getId(), e.getName(), e.getBrand(), e.getPrice(),
                 e.getCategory(), e.getMaterial(), e.getWeightKg(),
-                e.getImageUrl(), e.getDescription());
+                e.getImageUrl(), e.getDescription(), e.getHand());
     }
 
     /** Вхідний DTO → доменний об'єкт. id тут НЕ встановлюється — це робить сервіс. */
@@ -31,6 +31,7 @@ public class EquipmentMapper {
         e.setWeightKg(r.weightKg());
         e.setImageUrl(r.imageUrl());
         e.setDescription(r.description());
+        e.setHand(r.hand());
         return e;
     }
 }

@@ -24,9 +24,10 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     }
 
     @Override
-    public List<Equipment> findByCategory(String category) {
+    public List<Equipment> findByFilters(String category, String hand) {
         return storage.values().stream()
-                .filter(e -> category.equalsIgnoreCase(e.getCategory()))
+                .filter(e -> category == null || category.equalsIgnoreCase(e.getCategory()))
+                .filter(e -> hand == null || hand.equalsIgnoreCase(e.getHand()))
                 .sorted(Comparator.comparing(Equipment::getId))
                 .toList();
     }

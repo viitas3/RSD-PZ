@@ -8,5 +8,5 @@ import java.math.BigDecimal;
  */
 public record EquipmentRequest(String name, String brand, BigDecimal price,
                                String category, String material, Double weightKg,
-                               String imageUrl, String description) {
+                               String imageUrl, String description, String hand) {
 }

@@ -16,12 +16,14 @@ public class Equipment {
     private Double weightKg;
     private String imageUrl;      // фото для картки
     private String description;   // опис для сторінки товару
+    private String hand;          // для якої руки: Права / Ліва / Обидві
 
     public Equipment() {
     }
 
     public Equipment(Long id, String name, String brand, BigDecimal price, String category,
-                     String material, Double weightKg, String imageUrl, String description) {
+                     String material, Double weightKg, String imageUrl, String description,
+                     String hand) {
         this.id = id;
         this.name = name;
         this.brand = brand;
@@ -31,6 +33,7 @@ public class Equipment {
         this.weightKg = weightKg;
         this.imageUrl = imageUrl;
         this.description = description;
+        this.hand = hand;
     }
 
     public Long getId() { return id; }
@@ -59,4 +62,7 @@ public class Equipment {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getHand() { return hand; }
+    public void setHand(String hand) { this.hand = hand; }
 }
