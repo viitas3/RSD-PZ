@@ -49,4 +49,9 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     public boolean deleteById(Long id) {
         return storage.remove(id) != null;
     }
+
+    @Override
+    public void deleteAll() {
+        storage.clear();
+    }
 }

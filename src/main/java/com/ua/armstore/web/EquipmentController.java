@@ -4,6 +4,7 @@ import com.ua.armstore.service.EquipmentService;
 import com.ua.armstore.web.dto.EquipmentCardDto;
 import com.ua.armstore.web.dto.EquipmentDetailDto;
 import com.ua.armstore.web.dto.EquipmentRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -42,12 +43,12 @@ public class EquipmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)                       // 201
-    public EquipmentDetailDto create(@RequestBody EquipmentRequest request) {
+    public EquipmentDetailDto create(@Valid @RequestBody EquipmentRequest request) {
         return equipmentService.create(request);
     }
 
     @PutMapping("/{id}")
-    public EquipmentDetailDto update(@PathVariable Long id, @RequestBody EquipmentRequest request) {
+    public EquipmentDetailDto update(@PathVariable Long id, @Valid @RequestBody EquipmentRequest request) {
         return equipmentService.update(id, request);           // 200 або 404
     }
 

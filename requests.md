@@ -1,4 +1,4 @@
-# Приклади запитів — ArmStore (ПЗ 1.3: повний CRUD)
+# Приклади запитів — ArmStore (ПЗ 1.3 CRUD + ПЗ 1.5 обробка помилок)
 
 Застосунок має бути запущений: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`)
 або клас `ArmstoreApplication` в IDE. Порт 8080.
@@ -26,10 +26,14 @@ curl "http://localhost:8080/api/equipment?category=Рукоятки"
 curl http://localhost:8080/api/equipment/1
 ```
 
-## 4. Неіснуючий товар → 404
+## 4. Неіснуючий товар → 404 зі структурованим тілом
 
 ```bash
 curl -i http://localhost:8080/api/equipment/999
+```
+Очікувано:
+```json
+{ "status": 404, "error": "Not Found", "message": "Спорядження з id=999 не знайдено", "details": [] }
 ```
 
 ## 5. Створити (POST → 201 Created)
@@ -71,4 +75,27 @@ curl -i -X DELETE http://localhost:8080/api/equipment/3
 
 ```bash
 curl -i -X DELETE http://localhost:8080/api/equipment/999
+```
+
+## 10. Невалідне тіло → 400 з переліком проблем (ПЗ 1.5)
+
+```bash
+curl -i -X POST http://localhost:8080/api/equipment \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "", "brand": "", "price": -5, "category": "", "weightKg": -1 }'
+```
+Очікувано (порядок рядків у `details` може відрізнятися):
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Помилка валідації вхідних даних",
+  "details": [
+    "name: назва обов'язкова",
+    "brand: бренд обов'язковий",
+    "price: ціна має бути додатною",
+    "category: категорія обов'язкова",
+    "weightKg: вага не може бути від'ємною"
+  ]
+}
 ```

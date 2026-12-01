@@ -11,4 +11,7 @@ public interface EquipmentRepository {
     Optional<Equipment> findById(Long id);
     Equipment save(Equipment equipment);
     boolean deleteById(Long id);
+
+    /** Очистити сховище — для автономних інтеграційних тестів (@BeforeEach). */
+    void deleteAll();
 }
