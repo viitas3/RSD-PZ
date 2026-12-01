@@ -16,7 +16,7 @@ class EquipmentMapperTest {
     private final EquipmentMapper mapper = new EquipmentMapper();
 
     private final Equipment equipment = new Equipment(1L, "Стіл Pro Table", "IronGrip",
-            new BigDecimal("18500.00"), "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Опис");
+            new BigDecimal("18500.00"), "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Опис", "Обидві");
 
     @Test
     void toCard_takesOnlyCardFields() {
@@ -35,12 +35,13 @@ class EquipmentMapperTest {
         assertThat(d.material()).isEqualTo("Сталь");
         assertThat(d.weightKg()).isEqualTo(55.0);
         assertThat(d.description()).isEqualTo("Опис");
+        assertThat(d.hand()).isEqualTo("Обидві");
     }
 
     @Test
     void toDomain_mapsRequestAndLeavesIdNull() {
         EquipmentRequest r = new EquipmentRequest("Ремінь", "PowerArm", new BigDecimal("690.00"),
-                "Ремені", "Нейлон", 0.3, "/images/s.jpg", "Опис");
+                "Ремені", "Нейлон", 0.3, "/images/s.jpg", "Опис", "Права");
 
         Equipment e = mapper.toDomain(r);
 
@@ -48,5 +49,6 @@ class EquipmentMapperTest {
         assertThat(e.getName()).isEqualTo("Ремінь");
         assertThat(e.getPrice()).isEqualByComparingTo("690.00");
         assertThat(e.getCategory()).isEqualTo("Ремені");
+        assertThat(e.getHand()).isEqualTo("Права");
     }
 }

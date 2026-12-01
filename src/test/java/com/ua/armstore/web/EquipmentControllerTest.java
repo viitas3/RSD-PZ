@@ -44,12 +44,12 @@ class EquipmentControllerTest {
 
     private EquipmentDetailDto sampleDetail(Long id) {
         return new EquipmentDetailDto(id, "Стіл Pro Table", "IronGrip", new BigDecimal("18500.00"),
-                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл");
+                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл", "Обидві");
     }
 
     private EquipmentRequest validRequest() {
         return new EquipmentRequest("Стіл Pro Table", "IronGrip", new BigDecimal("18500.00"),
-                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл");
+                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл", "Обидві");
     }
 
     private String json(Object o) throws Exception {
@@ -58,7 +58,7 @@ class EquipmentControllerTest {
 
     @Test
     void list_returns200AndCards() throws Exception {
-        when(equipmentService.findAll(null)).thenReturn(List.of(
+        when(equipmentService.findAll(null, null)).thenReturn(List.of(
                 new EquipmentCardDto(1L, "Стіл Pro Table", "IronGrip", new BigDecimal("18500.00"),
                         "/images/pro-table.jpg")));
 
@@ -70,12 +70,22 @@ class EquipmentControllerTest {
 
     @Test
     void list_withCategory_passesFilterToService() throws Exception {
-        when(equipmentService.findAll("Столи")).thenReturn(List.of());
+        when(equipmentService.findAll("Столи", null)).thenReturn(List.of());
 
         mockMvc.perform(get("/api/equipment").param("category", "Столи"))
                 .andExpect(status().isOk());
 
-        verify(equipmentService).findAll("Столи");
+        verify(equipmentService).findAll("Столи", null);
+    }
+
+    @Test
+    void list_withCategoryAndHand_passesBothFilters() throws Exception {
+        when(equipmentService.findAll("Ремені", "Права")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/equipment").param("category", "Ремені").param("hand", "Права"))
+                .andExpect(status().isOk());
+
+        verify(equipmentService).findAll("Ремені", "Права");
     }
 
     @Test
@@ -85,7 +95,8 @@ class EquipmentControllerTest {
         mockMvc.perform(get("/api/equipment/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.category").value("Столи"))
-                .andExpect(jsonPath("$.weightKg").value(55.0));
+                .andExpect(jsonPath("$.weightKg").value(55.0))
+                .andExpect(jsonPath("$.hand").value("Обидві"));
     }
 
     @Test
@@ -113,7 +124,7 @@ class EquipmentControllerTest {
     @Test
     void create_invalid_returns400WithDetails() throws Exception {
         EquipmentRequest invalid = new EquipmentRequest("", "", new BigDecimal("-5"), "",
-                null, -1.0, null, null);
+                null, -1.0, null, null, null);
 
         mockMvc.perform(post("/api/equipment")
                         .contentType(MediaType.APPLICATION_JSON)

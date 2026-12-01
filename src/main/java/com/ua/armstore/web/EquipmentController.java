@@ -30,10 +30,11 @@ public class EquipmentController {
         this.equipmentService = equipmentService;
     }
 
-    /** GET /api/equipment або /api/equipment?category=Столи */
+    /** GET /api/equipment, ?category=Столи, ?hand=Права або обидва фільтри разом */
     @GetMapping
-    public List<EquipmentCardDto> list(@RequestParam(required = false) String category) {
-        return equipmentService.findAll(category);
+    public List<EquipmentCardDto> list(@RequestParam(required = false) String category,
+                                       @RequestParam(required = false) String hand) {
+        return equipmentService.findAll(category, hand);
     }
 
     @GetMapping("/{id}")

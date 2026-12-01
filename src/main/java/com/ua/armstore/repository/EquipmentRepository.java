@@ -7,7 +7,8 @@ import java.util.Optional;
 
 public interface EquipmentRepository {
     List<Equipment> findAll();
-    List<Equipment> findByCategory(String category);
+    /** Фільтр за категорією та/або рукою; null = умова не застосовується. */
+    List<Equipment> findByFilters(String category, String hand);
     Optional<Equipment> findById(Long id);
     Equipment save(Equipment equipment);
     boolean deleteById(Long id);

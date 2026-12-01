@@ -7,8 +7,8 @@ import com.ua.armstore.web.dto.EquipmentRequest;
 import java.util.List;
 
 public interface EquipmentService {
-    /** Перелік; якщо category задано — лише ця категорія. */
-    List<EquipmentCardDto> findAll(String category);
+    /** Перелік; category і hand — необов'язкові фільтри (null або порожньо = усі). */
+    List<EquipmentCardDto> findAll(String category, String hand);
     EquipmentDetailDto findById(Long id);
     EquipmentDetailDto create(EquipmentRequest request);
     EquipmentDetailDto update(Long id, EquipmentRequest request);

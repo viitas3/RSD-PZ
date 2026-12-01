@@ -21,5 +21,6 @@ public record EquipmentRequest(
         String material,
         @PositiveOrZero(message = "вага не може бути від'ємною") Double weightKg,
         String imageUrl,
-        String description) {
+        String description,
+        String hand) {
 }

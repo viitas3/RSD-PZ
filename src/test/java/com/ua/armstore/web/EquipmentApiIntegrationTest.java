@@ -42,8 +42,12 @@ class EquipmentApiIntegrationTest {
 
     /** Створює товар через POST і повертає його реальний id. */
     private long givenEquipment(String name, String category) throws Exception {
+        return givenEquipment(name, category, "Обидві");
+    }
+
+    private long givenEquipment(String name, String category, String hand) throws Exception {
         EquipmentRequest request = new EquipmentRequest(name, "IronGrip", new BigDecimal("500.00"),
-                category, "Сталь", 1.0, "/images/x.jpg", "Опис");
+                category, "Сталь", 1.0, "/images/x.jpg", "Опис", hand);
         String body = mockMvc.perform(post("/api/equipment")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -74,6 +78,23 @@ class EquipmentApiIntegrationTest {
     }
 
     @Test
+    void filterByHand_andCombinedWithCategory() throws Exception {
+        givenEquipment("Ремінь правий", "Ремені", "Права");
+        givenEquipment("Ремінь лівий", "Ремені", "Ліва");
+        givenEquipment("Стіл", "Столи", "Обидві");
+
+        mockMvc.perform(get("/api/equipment").param("hand", "права"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Ремінь правий"));
+
+        mockMvc.perform(get("/api/equipment").param("category", "Ремені").param("hand", "Ліва"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Ремінь лівий"));
+    }
+
+    @Test
     void fullCycle_createReadUpdateDelete() throws Exception {
         long id = givenEquipment("Рукоятка", "Рукоятки");
 
@@ -82,13 +103,14 @@ class EquipmentApiIntegrationTest {
                 .andExpect(jsonPath("$.name").value("Рукоятка"));
 
         EquipmentRequest update = new EquipmentRequest("Рукоятка v2", "ArmForce",
-                new BigDecimal("650.00"), "Рукоятки", "Гума", 0.5, "/images/x.jpg", "Новий опис");
+                new BigDecimal("650.00"), "Рукоятки", "Гума", 0.5, "/images/x.jpg", "Новий опис", "Права");
         mockMvc.perform(put("/api/equipment/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Рукоятка v2"))
-                .andExpect(jsonPath("$.id").value(id));
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.hand").value("Права"));
 
         mockMvc.perform(delete("/api/equipment/" + id))
                 .andExpect(status().isNoContent());

@@ -33,33 +33,43 @@ class EquipmentServiceImplTest {
 
     private Equipment sampleEquipment() {
         return new Equipment(1L, "Стіл Pro Table", "IronGrip", new BigDecimal("18500.00"),
-                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл");
+                "Столи", "Сталь", 55.0, "/images/pro-table.jpg", "Змагальний стіл", "Обидві");
     }
 
     private EquipmentRequest sampleRequest() {
         return new EquipmentRequest("Ремінь Wrist Strap", "IronGrip", new BigDecimal("690.00"),
-                "Ремені", "Нейлон", 0.3, "/images/wrist-strap.jpg", "Ремінь для тяги");
+                "Ремені", "Нейлон", 0.3, "/images/wrist-strap.jpg", "Ремінь для тяги", "Права");
     }
 
     @Test
     void findAll_withoutCategory_returnsAllAsCards() {
         when(repository.findAll()).thenReturn(List.of(sampleEquipment()));
 
-        List<EquipmentCardDto> cards = service.findAll(null);
+        List<EquipmentCardDto> cards = service.findAll(null, null);
 
         assertThat(cards).hasSize(1);
         assertThat(cards.get(0).name()).isEqualTo("Стіл Pro Table");
-        verify(repository, never()).findByCategory(any());
+        verify(repository, never()).findByFilters(any(), any());
     }
 
     @Test
     void findAll_withCategory_usesFilter() {
-        when(repository.findByCategory("Столи")).thenReturn(List.of(sampleEquipment()));
+        when(repository.findByFilters("Столи", null)).thenReturn(List.of(sampleEquipment()));
 
-        List<EquipmentCardDto> cards = service.findAll("Столи");
+        List<EquipmentCardDto> cards = service.findAll("Столи", null);
 
         assertThat(cards).hasSize(1);
-        verify(repository).findByCategory("Столи");
+        verify(repository).findByFilters("Столи", null);
+    }
+
+    @Test
+    void findAll_withHand_andBlankCategory_passesOnlyHand() {
+        when(repository.findByFilters(null, "Права")).thenReturn(List.of(sampleEquipment()));
+
+        List<EquipmentCardDto> cards = service.findAll("  ", "Права");   // порожня категорія → null
+
+        assertThat(cards).hasSize(1);
+        verify(repository).findByFilters(null, "Права");
     }
 
     @Test
@@ -71,6 +81,7 @@ class EquipmentServiceImplTest {
         assertThat(dto.id()).isEqualTo(1L);
         assertThat(dto.category()).isEqualTo("Столи");
         assertThat(dto.weightKg()).isEqualTo(55.0);
+        assertThat(dto.hand()).isEqualTo("Обидві");
     }
 
     @Test
