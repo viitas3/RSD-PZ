@@ -1,7 +1,8 @@
-# Приклади запитів — ArmStore (ПЗ 1.3 CRUD + ПЗ 1.5 обробка помилок)
+# Приклади запитів — ArmStore (ПЗ 1.3 CRUD, ПЗ 1.5 помилки, ПЗ 2.3 PostgreSQL + пагінація)
 
 Застосунок має бути запущений: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`)
-або клас `ArmstoreApplication` в IDE. Порт 8080.
+або клас `ArmstoreApplication` в IDE. Порт 8080. Потрібен запущений Docker (PostgreSQL).
+У базі після міграцій — 20 стартових записів (id 1–20).
 
 > У Windows PowerShell пишіть `curl.exe`, а JSON у `-d` беріть у подвійні лапки з екрануванням
 > або запускайте з Git Bash. Нижче — синтаксис bash.
@@ -55,7 +56,7 @@ curl -i -X POST http://localhost:8080/api/equipment \
         "imageUrl": "/images/fat-grip.jpg", "description": "Насадка на гриф для розвитку хвату.",
         "hand": "Обидві" }'
 ```
-Очікувано: `HTTP/1.1 201`, у тілі — створений товар з новим `id` (6).
+Очікувано: `HTTP/1.1 201`, у тілі — створений товар з новим `id` (21 — після 20 стартових).
 
 ## 6. Оновити (PUT /{id} → 200)
 
@@ -109,4 +110,71 @@ curl -i -X POST http://localhost:8080/api/equipment \
     "weightKg: вага не може бути від'ємною"
   ]
 }
+```
+
+---
+
+# ПЗ 2.3 — пагінація, сортування, VIEW і функція
+
+## 11. Перша сторінка (page=0) → 200
+
+```bash
+curl "http://localhost:8080/api/equipment/page?page=0&size=5"
+```
+Очікувано (скорочено): 5 карток (id 1–5) і метадані:
+```json
+{
+  "content": [ { "id": 1, "name": "Стіл для армреслінгу Pro Table", ... }, ... ],
+  "page": 0,
+  "size": 5,
+  "totalElements": 20,
+  "totalPages": 4
+}
+```
+
+## 12. Друга сторінка (page=1) → 200
+
+```bash
+curl "http://localhost:8080/api/equipment/page?page=1&size=5"
+```
+Очікувано: наступні 5 карток (id 6–10), `"page": 1`, `"totalElements": 20`, `"totalPages": 4`.
+
+## 13. Сортування за ціною (найдорожчі спочатку)
+
+```bash
+curl "http://localhost:8080/api/equipment/page?size=3&sort=price,desc"
+```
+Очікувано: `Стіл для армреслінгу Pro Table` (18500), `Стіл тренувальний Home Table` (9800),
+`Блок настінний Cable Station` (7200).
+
+Кілька полів: `?sort=category,asc&sort=price,desc`.
+
+## 14. Пагінація з фільтром
+
+```bash
+curl "http://localhost:8080/api/equipment/page?category=Рукоятки&size=2&sort=price,asc"
+```
+Очікувано: 2 найдешевші рукоятки, `"totalElements": 5`, `"totalPages": 3`.
+
+## 15. Сортування за неіснуючим полем → 400
+
+```bash
+curl -i "http://localhost:8080/api/equipment/page?sort=abc"
+```
+
+## 16. SQL-view: бюджетне спорядження (ціна < 1000)
+
+```bash
+curl http://localhost:8080/api/equipment/budget
+```
+Очікувано: 12 карток від найдешевшої (`Магнезія Liquid Chalk`, 290) до `Рукоятка «Кобра» Cobra Handle` (980).
+
+## 17. Збережена функція: кількість у категорії
+
+```bash
+curl "http://localhost:8080/api/equipment/count?category=Рукоятки"
+```
+Очікувано:
+```json
+{ "category": "Рукоятки", "count": 5 }
 ```

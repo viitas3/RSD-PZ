@@ -1,10 +1,15 @@
 package com.ua.armstore.web;
 
 import com.ua.armstore.service.EquipmentService;
+import com.ua.armstore.web.dto.CategoryCountDto;
 import com.ua.armstore.web.dto.EquipmentCardDto;
 import com.ua.armstore.web.dto.EquipmentDetailDto;
 import com.ua.armstore.web.dto.EquipmentRequest;
+import com.ua.armstore.web.dto.PageDto;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,6 +40,32 @@ public class EquipmentController {
     public List<EquipmentCardDto> list(@RequestParam(required = false) String category,
                                        @RequestParam(required = false) String hand) {
         return equipmentService.findAll(category, hand);
+    }
+
+    /**
+     * ПЗ 2.3: пагінований і сортований перелік.
+     * Spring сам збирає Pageable з ?page=&size=&sort= (page — з 0; sort=price,desc).
+     * Типово: 10 на сторінку, сортування за id.
+     * Приклад: /api/equipment/page?page=1&size=5&sort=price,desc&category=Рукоятки
+     */
+    @GetMapping("/page")
+    public PageDto<EquipmentCardDto> page(@RequestParam(required = false) String category,
+                                          @RequestParam(required = false) String hand,
+                                          @PageableDefault(size = 10, sort = "id",
+                                                  direction = Sort.Direction.ASC) Pageable pageable) {
+        return equipmentService.findPage(category, hand, pageable);
+    }
+
+    /** ПЗ 2.3 (оглядово): читання SQL-view equipment_budget (дешевше за 1000). */
+    @GetMapping("/budget")
+    public List<EquipmentCardDto> budget() {
+        return equipmentService.findBudget();
+    }
+
+    /** ПЗ 2.3 (оглядово): виклик збереженої функції count_equipment_by_category. */
+    @GetMapping("/count")
+    public CategoryCountDto countByCategory(@RequestParam String category) {
+        return equipmentService.countByCategory(category);
     }
 
     @GetMapping("/{id}")

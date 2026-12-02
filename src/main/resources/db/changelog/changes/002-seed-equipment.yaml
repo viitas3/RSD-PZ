@@ -1,0 +1,276 @@
+# Зміна 002 — стартові дані (seed): 20 позицій спорядження.
+#
+# Записів більше за розмір сторінки (10), щоб пагінація показувала кілька сторінок.
+# id вказуємо явно; лічильник IDENTITY при цьому сам НЕ зсувається, тож наприкінці
+# переводимо його на 21 — інакше перший POST отримав би id=1 і впав на дублікаті ключа.
+#
+# Додавати дані надалі — лише НОВИМ changeSet'ом (цей уже застосований, його checksum зафіксовано).
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-equipment
+      author: armstore
+      changes:
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 1}
+              - column: {name: name, value: "Стіл для армреслінгу Pro Table"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 18500.00}
+              - column: {name: category, value: "Столи"}
+              - column: {name: material, value: "Сталь, штучна шкіра"}
+              - column: {name: weight_kg, valueNumeric: 55.0}
+              - column: {name: image_url, value: "/images/pro-table.jpg"}
+              - column: {name: description, value: "Професійний змагальний стіл з підлокітниками, рукоятками та регульованими ногами."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 2}
+              - column: {name: name, value: "Стіл тренувальний Home Table"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 9800.00}
+              - column: {name: category, value: "Столи"}
+              - column: {name: material, value: "Сталь, ДСП"}
+              - column: {name: weight_kg, valueNumeric: 38.0}
+              - column: {name: image_url, value: "/images/home-table.jpg"}
+              - column: {name: description, value: "Компактний стіл для домашніх тренувань, складається для зберігання."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 3}
+              - column: {name: name, value: "Стіл настінний Wall Pad"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 4300.00}
+              - column: {name: category, value: "Столи"}
+              - column: {name: material, value: "Сталь, поролон"}
+              - column: {name: weight_kg, valueNumeric: 12.0}
+              - column: {name: image_url, value: "/images/wall-pad.jpg"}
+              - column: {name: description, value: "Настінна платформа з підлокітником для відпрацювання техніки."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 4}
+              - column: {name: name, value: "Рукоятка обертова Rolling Handle"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 1150.00}
+              - column: {name: category, value: "Рукоятки"}
+              - column: {name: material, value: "Сталь, гума"}
+              - column: {name: weight_kg, valueNumeric: 1.2}
+              - column: {name: image_url, value: "/images/rolling-handle.jpg"}
+              - column: {name: description, value: "Обертова рукоятка для тренування хвату та пронації; кріпиться до блоку або гантелі."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 5}
+              - column: {name: name, value: "Рукоятка товста Fat Grip"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 540.00}
+              - column: {name: category, value: "Рукоятки"}
+              - column: {name: material, value: "Гума"}
+              - column: {name: weight_kg, valueNumeric: 0.4}
+              - column: {name: image_url, value: "/images/fat-grip.jpg"}
+              - column: {name: description, value: "Насадка на гриф для розвитку сили хвату."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 6}
+              - column: {name: name, value: "Рукоятка для пронації Pronator"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 1450.00}
+              - column: {name: category, value: "Рукоятки"}
+              - column: {name: material, value: "Сталь"}
+              - column: {name: weight_kg, valueNumeric: 2.1}
+              - column: {name: image_url, value: "/images/pronator.jpg"}
+              - column: {name: description, value: "Ексцентрикова рукоятка для тренування пронації та бокового тиску."}
+              - column: {name: hand, value: "Права"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 7}
+              - column: {name: name, value: "Рукоятка для супінації Supinator"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 1450.00}
+              - column: {name: category, value: "Рукоятки"}
+              - column: {name: material, value: "Сталь"}
+              - column: {name: weight_kg, valueNumeric: 2.1}
+              - column: {name: image_url, value: "/images/supinator.jpg"}
+              - column: {name: description, value: "Рукоятка зі зміщеним центром ваги для тренування супінації."}
+              - column: {name: hand, value: "Ліва"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 8}
+              - column: {name: name, value: "Рукоятка «Кобра» Cobra Handle"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 980.00}
+              - column: {name: category, value: "Рукоятки"}
+              - column: {name: material, value: "Сталь, гума"}
+              - column: {name: weight_kg, valueNumeric: 1.0}
+              - column: {name: image_url, value: "/images/cobra-handle.jpg"}
+              - column: {name: description, value: "Вигнута рукоятка для тренування підйому кисті."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 9}
+              - column: {name: name, value: "Ремінь для тяги Wrist Strap"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 690.00}
+              - column: {name: category, value: "Ремені"}
+              - column: {name: material, value: "Нейлон"}
+              - column: {name: weight_kg, valueNumeric: 0.3}
+              - column: {name: image_url, value: "/images/wrist-strap.jpg"}
+              - column: {name: description, value: "Ремінь з посиленою петлею для тренування кисті та тяги на блоці."}
+              - column: {name: hand, value: "Права"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 10}
+              - column: {name: name, value: "Ремінь для тяги Wrist Strap L"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 690.00}
+              - column: {name: category, value: "Ремені"}
+              - column: {name: material, value: "Нейлон"}
+              - column: {name: weight_kg, valueNumeric: 0.3}
+              - column: {name: image_url, value: "/images/wrist-strap-l.jpg"}
+              - column: {name: description, value: "Лівостороння версія ременя з посиленою петлею."}
+              - column: {name: hand, value: "Ліва"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 11}
+              - column: {name: name, value: "Ремінь страхувальний Safety Belt"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 820.00}
+              - column: {name: category, value: "Ремені"}
+              - column: {name: material, value: "Шкіра"}
+              - column: {name: weight_kg, valueNumeric: 0.5}
+              - column: {name: image_url, value: "/images/safety-belt.jpg"}
+              - column: {name: description, value: "Ремінь для фіксації рук суперників на змаганнях і спарингах."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 12}
+              - column: {name: name, value: "Ремінь-петля для блоку Cable Loop"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 450.00}
+              - column: {name: category, value: "Ремені"}
+              - column: {name: material, value: "Нейлон, сталь"}
+              - column: {name: weight_kg, valueNumeric: 0.4}
+              - column: {name: image_url, value: "/images/cable-loop.jpg"}
+              - column: {name: description, value: "Петля для тренування кисті на тросовому тренажері."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 13}
+              - column: {name: name, value: "Фіксатор зап'ястя Wrist Wrap"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 420.00}
+              - column: {name: category, value: "Фіксатори"}
+              - column: {name: material, value: "Бавовна, еластан"}
+              - column: {name: weight_kg, valueNumeric: 0.15}
+              - column: {name: image_url, value: "/images/wrist-wrap.jpg"}
+              - column: {name: description, value: "Еластичний бинт для стабілізації зап'ястя під час важких тренувань."}
+              - column: {name: hand, value: "Ліва"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 14}
+              - column: {name: name, value: "Фіксатор зап'ястя Wrist Wrap R"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 420.00}
+              - column: {name: category, value: "Фіксатори"}
+              - column: {name: material, value: "Бавовна, еластан"}
+              - column: {name: weight_kg, valueNumeric: 0.15}
+              - column: {name: image_url, value: "/images/wrist-wrap-r.jpg"}
+              - column: {name: description, value: "Правостороння версія бинта для зап'ястя."}
+              - column: {name: hand, value: "Права"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 15}
+              - column: {name: name, value: "Налокітник Elbow Sleeve"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 760.00}
+              - column: {name: category, value: "Фіксатори"}
+              - column: {name: material, value: "Неопрен"}
+              - column: {name: weight_kg, valueNumeric: 0.2}
+              - column: {name: image_url, value: "/images/elbow-sleeve.jpg"}
+              - column: {name: description, value: "Неопреновий налокітник: тепло і підтримка ліктя."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 16}
+              - column: {name: name, value: "Еспандер кистьовий Grip Trainer 100 кг"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 380.00}
+              - column: {name: category, value: "Тренажери"}
+              - column: {name: material, value: "Алюміній, сталева пружина"}
+              - column: {name: weight_kg, valueNumeric: 0.25}
+              - column: {name: image_url, value: "/images/grip-trainer.jpg"}
+              - column: {name: description, value: "Кистьовий еспандер з навантаженням 100 кг для розвитку сили хвату."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 17}
+              - column: {name: name, value: "Тренажер для кисті Wrist Roller"}
+              - column: {name: brand, value: "IronGrip"}
+              - column: {name: price, valueNumeric: 890.00}
+              - column: {name: category, value: "Тренажери"}
+              - column: {name: material, value: "Дерево, нейлон"}
+              - column: {name: weight_kg, valueNumeric: 1.5}
+              - column: {name: image_url, value: "/images/wrist-roller.jpg"}
+              - column: {name: description, value: "Валик з мотузкою для тренування згиначів і розгиначів кисті."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 18}
+              - column: {name: name, value: "Блок настінний Cable Station"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 7200.00}
+              - column: {name: category, value: "Тренажери"}
+              - column: {name: material, value: "Сталь"}
+              - column: {name: weight_kg, valueNumeric: 42.0}
+              - column: {name: image_url, value: "/images/cable-station.jpg"}
+              - column: {name: description, value: "Настінна тросова станція для спеціальних вправ армреслера."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 19}
+              - column: {name: name, value: "Гантель регульована Loading Pin"}
+              - column: {name: brand, value: "ArmForce"}
+              - column: {name: price, valueNumeric: 1600.00}
+              - column: {name: category, value: "Тренажери"}
+              - column: {name: material, value: "Сталь"}
+              - column: {name: weight_kg, valueNumeric: 3.0}
+              - column: {name: image_url, value: "/images/loading-pin.jpg"}
+              - column: {name: description, value: "Стрижень під диски для навантаження рукояток."}
+              - column: {name: hand, value: "Обидві"}
+        - insert:
+            tableName: equipment
+            columns:
+              - column: {name: id, valueNumeric: 20}
+              - column: {name: name, value: "Магнезія Liquid Chalk"}
+              - column: {name: brand, value: "PowerArm"}
+              - column: {name: price, valueNumeric: 290.00}
+              - column: {name: category, value: "Аксесуари"}
+              - column: {name: material, value: "Магнезія, спирт"}
+              - column: {name: weight_kg, valueNumeric: 0.25}
+              - column: {name: image_url, value: "/images/liquid-chalk.jpg"}
+              - column: {name: description, value: "Рідка магнезія для сухого й надійного хвату."}
+              - column: {name: hand, value: "Обидві"}
+
+        # Зсуваємо лічильник IDENTITY: наступний згенерований id = 21.
+        - sql:
+            sql: "ALTER TABLE equipment ALTER COLUMN id RESTART WITH 21"

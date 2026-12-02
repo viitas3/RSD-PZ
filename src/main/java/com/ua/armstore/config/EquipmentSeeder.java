@@ -4,12 +4,18 @@ import com.ua.armstore.domain.Equipment;
 import com.ua.armstore.repository.EquipmentRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
-/** Початкове наповнення сховища під час запуску (поки немає POST-ендпоінта). */
+/**
+ * Початкове наповнення сховища в ПАМ'ЯТІ.
+ * ПЗ 2.3: на PostgreSQL стартові дані вставляє міграція Liquibase (002-seed-equipment.yaml),
+ * тож сидер працює лише з профілем "inmemory".
+ */
 @Component
+@Profile("inmemory")
 public class EquipmentSeeder implements ApplicationRunner {
 
     private final EquipmentRepository repository;

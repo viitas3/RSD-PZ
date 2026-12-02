@@ -1,23 +1,52 @@
 package com.ua.armstore.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 
 /**
  * Одиниця спорядження для армреслінгу (стіл, рукоятка, ремінь, фіксатор тощо).
- * Доменний клас — без анотацій Spring.
+ *
+ * ПЗ 2.3: клас став JPA-сутністю (@Entity) — Hibernate зберігає його в таблиці equipment.
+ * Поля, гетери й сетери (доменний контракт) НЕ змінилися, тож сервіс і контролер працюють як раніше.
+ * Таблицю створює Liquibase (001-create-equipment.yaml); Hibernate лише перевіряє її (validate).
  */
+@Entity
+@Table(name = "equipment")
 public class Equipment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // id генерує БД (IDENTITY-колонка)
     private Long id;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private String brand;
+
+    @Column(nullable = false)
     private BigDecimal price;
+
     private String category;      // Столи, Рукоятки, Ремені, Фіксатори...
+
     private String material;
-    private Double weightKg;
-    private String imageUrl;      // фото для картки
+
+    private Double weightKg;      // колонка weight_kg
+
+    private String imageUrl;      // колонка image_url — фото для картки
+
+    @Column(length = 2000)
     private String description;   // опис для сторінки товару
+
     private String hand;          // для якої руки: Права / Ліва / Обидві
 
+    /** Порожній конструктор обов'язковий для JPA. */
     public Equipment() {
     }
 

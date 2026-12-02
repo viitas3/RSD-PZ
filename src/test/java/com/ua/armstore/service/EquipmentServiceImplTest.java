@@ -7,7 +7,11 @@ import com.ua.armstore.service.mapper.EquipmentMapper;
 import com.ua.armstore.web.dto.EquipmentCardDto;
 import com.ua.armstore.web.dto.EquipmentDetailDto;
 import com.ua.armstore.web.dto.EquipmentRequest;
+import com.ua.armstore.web.dto.PageDto;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -142,5 +146,31 @@ class EquipmentServiceImplTest {
 
         assertThatThrownBy(() -> service.delete(999L))
                 .isInstanceOf(EquipmentNotFoundException.class);
+    }
+
+    // ---------------- ПЗ 2.3 ----------------
+
+    @Test
+    void findPage_mapsSpringPageToPageDto() {
+        Pageable pageable = PageRequest.of(1, 2);
+        // 5 записів усього, на сторінці 1 (друга) — один елемент для простоти
+        when(repository.findPage(null, null, pageable))
+                .thenReturn(new PageImpl<>(List.of(sampleEquipment()), pageable, 5));
+
+        PageDto<EquipmentCardDto> dto = service.findPage(" ", null, pageable);   // порожня категорія → null
+
+        assertThat(dto.content()).hasSize(1);
+        assertThat(dto.content().get(0).name()).isEqualTo("Стіл Pro Table");
+        assertThat(dto.page()).isEqualTo(1);
+        assertThat(dto.size()).isEqualTo(2);
+        assertThat(dto.totalElements()).isEqualTo(5);
+        assertThat(dto.totalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void countByCategory_wrapsRepositoryResult() {
+        when(repository.countByCategory("Столи")).thenReturn(3L);
+
+        assertThat(service.countByCategory("Столи").count()).isEqualTo(3L);
     }
 }

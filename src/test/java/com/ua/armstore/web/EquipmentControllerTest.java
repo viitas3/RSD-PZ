@@ -5,8 +5,13 @@ import com.ua.armstore.exception.EquipmentNotFoundException;
 import com.ua.armstore.service.EquipmentService;
 import com.ua.armstore.web.dto.EquipmentCardDto;
 import com.ua.armstore.web.dto.EquipmentDetailDto;
+import com.ua.armstore.web.dto.CategoryCountDto;
 import com.ua.armstore.web.dto.EquipmentRequest;
+import com.ua.armstore.web.dto.PageDto;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -16,7 +21,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -175,5 +182,50 @@ class EquipmentControllerTest {
         mockMvc.perform(delete("/api/equipment/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    // ---------------- ПЗ 2.3 ----------------
+
+    @Test
+    void page_buildsPageableFromQueryParams() throws Exception {
+        when(equipmentService.findPage(isNull(), isNull(), any(Pageable.class)))
+                .thenReturn(new PageDto<>(List.of(), 1, 5, 20, 4));
+
+        mockMvc.perform(get("/api/equipment/page")
+                        .param("page", "1").param("size", "5").param("sort", "price,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.totalElements").value(20))
+                .andExpect(jsonPath("$.totalPages").value(4));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(equipmentService).findPage(isNull(), isNull(), captor.capture());
+        Pageable p = captor.getValue();
+        assertThat(p.getPageNumber()).isEqualTo(1);
+        assertThat(p.getPageSize()).isEqualTo(5);
+        assertThat(p.getSort().getOrderFor("price").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void page_withoutParams_usesDefaults() throws Exception {
+        when(equipmentService.findPage(isNull(), isNull(), any(Pageable.class)))
+                .thenReturn(new PageDto<>(List.of(), 0, 10, 0, 0));
+
+        mockMvc.perform(get("/api/equipment/page")).andExpect(status().isOk());
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(equipmentService).findPage(isNull(), isNull(), captor.capture());
+        assertThat(captor.getValue().getPageNumber()).isEqualTo(0);
+        assertThat(captor.getValue().getPageSize()).isEqualTo(10);              // @PageableDefault
+        assertThat(captor.getValue().getSort().getOrderFor("id")).isNotNull();   // сортування за id
+    }
+
+    @Test
+    void count_returnsCategoryAndCount() throws Exception {
+        when(equipmentService.countByCategory("Столи")).thenReturn(new CategoryCountDto("Столи", 3));
+
+        mockMvc.perform(get("/api/equipment/count").param("category", "Столи"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(3));
     }
 }

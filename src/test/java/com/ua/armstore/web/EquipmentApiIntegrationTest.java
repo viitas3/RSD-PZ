@@ -1,6 +1,7 @@
 package com.ua.armstore.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ua.armstore.AbstractIntegrationTest;
 import com.ua.armstore.repository.EquipmentRepository;
 import com.ua.armstore.web.dto.EquipmentRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,14 +23,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * НАСКРІЗНИЙ інтеграційний тест: @SpringBootTest піднімає весь застосунок із РЕАЛЬНИМИ
- * бінами (контролер → сервіс → маппер → репозиторій), нічого не мокається.
+ * бінами (контролер → сервіс → маппер → JPA-репозиторій → PostgreSQL у Testcontainers),
+ * нічого не мокається.
  *
  * Тести АВТОНОМНІ: перед кожним сховище очищається, і кожен тест сам створює потрібні
  * дані через API — не покладається на сидер і не залежить від інших тестів.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-class EquipmentApiIntegrationTest {
+class EquipmentApiIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
@@ -37,7 +39,7 @@ class EquipmentApiIntegrationTest {
 
     @BeforeEach
     void clearState() {
-        repository.deleteAll();   // чистий старт
+        repository.deleteAll();   // чистий старт: прибираємо і seed-дані Liquibase
     }
 
     /** Створює товар через POST і повертає його реальний id. */
@@ -46,7 +48,12 @@ class EquipmentApiIntegrationTest {
     }
 
     private long givenEquipment(String name, String category, String hand) throws Exception {
-        EquipmentRequest request = new EquipmentRequest(name, "IronGrip", new BigDecimal("500.00"),
+        return givenEquipment(name, category, hand, new BigDecimal("500.00"));
+    }
+
+    private long givenEquipment(String name, String category, String hand, BigDecimal price)
+            throws Exception {
+        EquipmentRequest request = new EquipmentRequest(name, "IronGrip", price,
                 category, "Сталь", 1.0, "/images/x.jpg", "Опис", hand);
         String body = mockMvc.perform(post("/api/equipment")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -135,5 +142,85 @@ class EquipmentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.details").isArray());
+    }
+
+    // ---------------- ПЗ 2.3: пагінація, сортування, VIEW, функція ----------------
+
+    @Test
+    void page_returnsRequestedSizeAndMetadata() throws Exception {
+        for (int i = 1; i <= 25; i++) {
+            givenEquipment("Товар " + i, "Рукоятки");
+        }
+
+        mockMvc.perform(get("/api/equipment/page").param("page", "0").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(10))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(25))
+                .andExpect(jsonPath("$.totalPages").value(3));
+
+        // остання сторінка неповна: 25 = 10 + 10 + 5
+        mockMvc.perform(get("/api/equipment/page").param("page", "2").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(5));
+    }
+
+    @Test
+    void page_sortsByPriceDesc() throws Exception {
+        givenEquipment("Дешевий", "Ремені", "Обидві", new BigDecimal("100.00"));
+        givenEquipment("Дорогий", "Ремені", "Обидві", new BigDecimal("9000.00"));
+        givenEquipment("Середній", "Ремені", "Обидві", new BigDecimal("700.00"));
+
+        mockMvc.perform(get("/api/equipment/page").param("sort", "price,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("Дорогий"))
+                .andExpect(jsonPath("$.content[1].name").value("Середній"))
+                .andExpect(jsonPath("$.content[2].name").value("Дешевий"));
+    }
+
+    @Test
+    void page_withFilter_countsOnlyMatching() throws Exception {
+        givenEquipment("Стіл 1", "Столи");
+        givenEquipment("Стіл 2", "Столи");
+        givenEquipment("Ремінь", "Ремені");
+
+        mockMvc.perform(get("/api/equipment/page").param("category", "СТОЛИ").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void page_sortByUnknownField_returns400() throws Exception {
+        mockMvc.perform(get("/api/equipment/page").param("sort", "abc,asc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void budgetView_returnsOnlyCheaperThan1000_sortedByPrice() throws Exception {
+        givenEquipment("Дешевий", "Ремені", "Обидві", new BigDecimal("300.00"));
+        givenEquipment("Дорогий", "Столи", "Обидві", new BigDecimal("5000.00"));
+        givenEquipment("Майже 1000", "Ремені", "Обидві", new BigDecimal("999.00"));
+
+        mockMvc.perform(get("/api/equipment/budget"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Дешевий"))
+                .andExpect(jsonPath("$[1].name").value("Майже 1000"));
+    }
+
+    @Test
+    void countFunction_countsCategoryIgnoringCase() throws Exception {
+        givenEquipment("Ремінь 1", "Ремені");
+        givenEquipment("Ремінь 2", "Ремені");
+        givenEquipment("Стіл", "Столи");
+
+        mockMvc.perform(get("/api/equipment/count").param("category", "ремені"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category").value("ремені"))
+                .andExpect(jsonPath("$.count").value(2));
     }
 }
