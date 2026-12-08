@@ -223,4 +223,27 @@ class EquipmentApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.category").value("ремені"))
                 .andExpect(jsonPath("$.count").value(2));
     }
+
+    // ---------------- ПЗ 2.5: повнотекстовий пошук ----------------
+
+    @Test
+    void search_findsByWord_throughAllLayers_rankedByRelevance() throws Exception {
+        givenEquipment("Стіл", "Столи");
+        givenEquipment("Ремінь для тяги", "Ремені");
+        givenEquipment("Ремінь ремінь подвійний", "Ремені");
+
+        mockMvc.perform(get("/api/equipment/search").param("q", "ремінь"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Ремінь ремінь подвійний"));   // вищий ts_rank
+    }
+
+    @Test
+    void search_emptyQuery_returnsEmptyList() throws Exception {
+        givenEquipment("Стіл", "Столи");
+
+        mockMvc.perform(get("/api/equipment/search").param("q", "  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }

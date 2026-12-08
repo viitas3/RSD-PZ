@@ -56,6 +56,15 @@ public class EquipmentController {
         return equipmentService.findPage(category, hand, pageable);
     }
 
+    /**
+     * ПЗ 2.5: повнотекстовий пошук за словами з назви/бренду/опису, від найрелевантнішого.
+     * Сталий сегмент /search оголошено ПЕРЕД /{id}. Приклад: /api/equipment/search?q=ремінь нейлон
+     */
+    @GetMapping("/search")
+    public List<EquipmentCardDto> search(@RequestParam(defaultValue = "") String q) {
+        return equipmentService.search(q);
+    }
+
     /** ПЗ 2.3 (оглядово): читання SQL-view equipment_budget (дешевше за 1000). */
     @GetMapping("/budget")
     public List<EquipmentCardDto> budget() {

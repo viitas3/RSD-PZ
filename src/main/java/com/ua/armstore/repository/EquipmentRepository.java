@@ -21,6 +21,9 @@ public interface EquipmentRepository {
     /** ПЗ 2.3: сторінка з тими ж фільтрами + сортування з Pageable. */
     Page<Equipment> findPage(String category, String hand, Pageable pageable);
 
+    /** ПЗ 2.5: повнотекстовий пошук за словами, від найрелевантнішого. */
+    List<Equipment> searchFullText(String query);
+
     /** ПЗ 2.3 (оглядово): читання SQL-view equipment_budget (спорядження дешевше за 1000). */
     List<Equipment> findBudget();
 

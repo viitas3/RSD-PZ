@@ -53,6 +53,21 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
         return new PageImpl<>(all.subList(from, to), pageable, all.size());
     }
 
+    /** Спрощений пошук у пам'яті: усі слова запиту мають бути словами з назви/бренду/опису. */
+    @Override
+    public List<Equipment> searchFullText(String query) {
+        List<String> words = java.util.Arrays.stream(query.toLowerCase().split("[^\\p{L}\\p{N}]+"))
+                .filter(w -> !w.isBlank()).toList();
+        return storage.values().stream()
+                .filter(e -> {
+                    String text = (e.getName() + " " + e.getBrand() + " " + e.getDescription()).toLowerCase();
+                    List<String> tokens = java.util.Arrays.asList(text.split("[^\\p{L}\\p{N}]+"));
+                    return !words.isEmpty() && tokens.containsAll(words);
+                })
+                .sorted(Comparator.comparing(Equipment::getId))
+                .toList();
+    }
+
     /** У пам'яті VIEW немає — імітуємо ту саму умову (ціна < 1000). */
     @Override
     public List<Equipment> findBudget() {

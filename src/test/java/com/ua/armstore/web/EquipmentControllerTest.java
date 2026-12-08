@@ -228,4 +228,16 @@ class EquipmentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count").value(3));
     }
+
+    // ---------------- ПЗ 2.5 ----------------
+
+    @Test
+    void search_passesQueryToService() throws Exception {
+        when(equipmentService.search("ремінь")).thenReturn(List.of(
+                new EquipmentCardDto(9L, "Ремінь", "IronGrip", new BigDecimal("690.00"), "/i.jpg")));
+
+        mockMvc.perform(get("/api/equipment/search").param("q", "ремінь"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(9));
+    }
 }

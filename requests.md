@@ -1,4 +1,4 @@
-# Приклади запитів — ArmStore (ПЗ 1.3 CRUD, ПЗ 1.5 помилки, ПЗ 2.3 PostgreSQL + пагінація)
+# Приклади запитів — ArmStore (ПЗ 1.3 CRUD, ПЗ 1.5 помилки, ПЗ 2.3–2.5 PostgreSQL, пагінація, пошук)
 
 Застосунок має бути запущений: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`)
 або клас `ArmstoreApplication` в IDE. Порт 8080. Потрібен запущений Docker (PostgreSQL).
@@ -178,3 +178,37 @@ curl "http://localhost:8080/api/equipment/count?category=Рукоятки"
 ```json
 { "category": "Рукоятки", "count": 5 }
 ```
+
+---
+
+# ПЗ 2.5 — повнотекстовий пошук
+
+## 18. Пошук за словом → 200
+
+```bash
+curl "http://localhost:8080/api/equipment/search?q=ремінь"
+```
+Очікувано: 4 ремені (`Wrist Strap`, `Wrist Strap L`, `Safety Belt`, `Ремінь-петля ... Cable Loop`),
+від найрелевантнішого (вище ті, де «ремінь» і в назві, і в описі).
+
+## 19. Пошук із кількох слів (звужує результат)
+
+```bash
+curl "http://localhost:8080/api/equipment/search?q=ремінь%20петлею"
+```
+Очікувано: лише ремені, в описі яких є слово «петлею» (`Wrist Strap`, `Wrist Strap L`).
+
+## 20. Частина слова НЕ знаходить (пошук за словами, а не підрядком)
+
+```bash
+curl "http://localhost:8080/api/equipment/search?q=ремін"
+```
+Очікувано: `[]`.
+
+## 21. Пошук за брендом
+
+```bash
+curl "http://localhost:8080/api/equipment/search?q=irongrip"
+```
+
+> Дві сторінки переліку (`page=0`, `page=1`) — приклади 11–12; фільтр — приклади 2 і 14.

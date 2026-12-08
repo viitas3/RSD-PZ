@@ -1,0 +1,41 @@
+# Зміна 004 (ПЗ 2.5) — повнотекстовий пошук PostgreSQL.
+#
+# НОВИЙ changeSet (а не правка 001): уже застосовані змінювати не можна — зламається checksum.
+#  1) колонка search_vector типу tsvector — «нормалізований» текст для пошуку (слова без регістру);
+#  2) заповнюємо її для наявних рядків із назви, бренду й опису;
+#  3) GIN-індекс («слово -> рядки») — щоб @@ не перебирав усю таблицю;
+#  4) тригер BEFORE INSERT/UPDATE — вектор завжди відповідає поточному тексту рядка.
+# Конфігурація 'simple' — розбиває на слова без мовного стемінгу (для української вбудованої немає).
+# Колонку search_vector НЕ мапимо в @Entity: це суто БД-колонка (validate її не вимагає).
+databaseChangeLog:
+  - changeSet:
+      id: 004-fts-search-vector
+      author: armstore
+      changes:
+        - sql: { sql: "ALTER TABLE equipment ADD COLUMN search_vector tsvector" }
+
+        - sql:
+            sql: >-
+              UPDATE equipment
+              SET search_vector = to_tsvector('simple',
+                    coalesce(name, '') || ' ' || coalesce(brand, '') || ' ' || coalesce(description, ''))
+
+        - sql:
+            sql: "CREATE INDEX idx_equipment_search_vector ON equipment USING GIN (search_vector)"
+
+        - sql:
+            splitStatements: false
+            sql: >-
+              CREATE OR REPLACE FUNCTION equipment_search_vector_update() RETURNS trigger AS $$
+              BEGIN
+                NEW.search_vector := to_tsvector('simple',
+                    coalesce(NEW.name, '') || ' ' || coalesce(NEW.brand, '') || ' ' || coalesce(NEW.description, ''));
+                RETURN NEW;
+              END;
+              $$ LANGUAGE plpgsql;
+
+        - sql:
+            sql: >-
+              CREATE TRIGGER trg_equipment_search_vector
+              BEFORE INSERT OR UPDATE OF name, brand, description ON equipment
+              FOR EACH ROW EXECUTE FUNCTION equipment_search_vector_update()

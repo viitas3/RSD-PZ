@@ -173,4 +173,24 @@ class EquipmentServiceImplTest {
 
         assertThat(service.countByCategory("Столи").count()).isEqualTo(3L);
     }
+
+    // ---------------- ПЗ 2.5 ----------------
+
+    @Test
+    void search_blankQuery_doesNotHitRepository() {
+        assertThat(service.search("   ")).isEmpty();
+        verify(repository, never()).searchFullText(any());
+    }
+
+    @Test
+    void search_trimsQueryAndKeepsRepositoryOrder() {
+        Equipment second = sampleEquipment();
+        second.setId(2L);
+        second.setName("Другий");
+        when(repository.searchFullText("ремінь")).thenReturn(List.of(second, sampleEquipment()));
+
+        List<EquipmentCardDto> found = service.search("  ремінь ");
+
+        assertThat(found).extracting(EquipmentCardDto::name).containsExactly("Другий", "Стіл Pro Table");
+    }
 }

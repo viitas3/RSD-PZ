@@ -6,6 +6,7 @@
 - **ПЗ 1.3** — повний CRUD; нове поле `hand` (для якої руки) і фільтри за категорією та рукою.
 - **ПЗ 1.5** — валідація, глобальна обробка помилок, тести трьох рівнів.
 - **ПЗ 2.3** — PostgreSQL (Docker) + JPA, схема й дані через Liquibase, пагінація й сортування `/page`, VIEW і збережена функція, тести на Testcontainers.
+- **ПЗ 2.5** — повнотекстовий пошук `/search` (tsvector + GIN + тригер, `ts_rank`), тести репозиторію `@DataJpaTest`.
 
 **Стек:** Spring Boot 3.4.x, Java 21, Maven, PostgreSQL 16 (Docker), Spring Data JPA, Liquibase, Testcontainers.
 
@@ -45,6 +46,7 @@ com.ua.armstore
 | PUT | `/api/equipment/{id}` | тіло `EquipmentRequest` → оновлений товар (200) або 404 |
 | DELETE | `/api/equipment/{id}` | 204 або 404 |
 | GET | `/api/equipment/page?page=&size=&sort=` | сторінка карток `PageDto` (+ ті самі фільтри); типово size=10, sort=id |
+| GET | `/api/equipment/search?q=...` | повнотекстовий пошук за словами (назва, бренд, опис), від найрелевантнішого |
 | GET | `/api/equipment/budget` | бюджетне спорядження з SQL-view `equipment_budget` (ціна < 1000) |
 | GET | `/api/equipment/count?category=...` | кількість у категорії — збережена функція `count_equipment_by_category` |
 
@@ -76,12 +78,46 @@ com.ua.armstore
 | `001-create-equipment.yaml` | `createTable equipment` |
 | `002-seed-equipment.yaml` | 20 записів `insert` + `ALTER TABLE ... RESTART WITH 21` |
 | `003-view-and-function.yaml` | VIEW `equipment_budget` (ціна < 1000) і функція `count_equipment_by_category(text)` |
+| `004-fts-search-vector.yaml` | ПЗ 2.5: колонка `search_vector tsvector`, заповнення, GIN-індекс, тригер `BEFORE INSERT OR UPDATE` |
 
 - **Запити.** Похідний метод `findAllByOrderByIdAsc` (SQL з назви методу); JPQL `@Query` з
   опційними фільтрами `(:p IS NULL OR ...)` і `countQuery` для `Page`; нативний SQL для VIEW і функції.
 - **Пагінація.** `/page` приймає `Pageable` (`?page=` з 0, `size`, `sort=поле,asc|desc`),
   репозиторій повертає `Page<Equipment>` (рахує `totalElements` окремим count-запитом), сервіс
   мапить його у вузький `PageDto<EquipmentCardDto>`. Сортування за неіснуючим полем → 400.
+
+## Повнотекстовий пошук (ПЗ 2.5)
+
+`GET /api/equipment/search?q=ремінь нейлонова`
+
+- **Що зберігаємо.** Міграція `004` додає колонку `search_vector` (`tsvector`) — нормалізовані слова з
+  назви, бренду й опису (`to_tsvector('simple', ...)`). **Тригер** перераховує її при кожному
+  `INSERT`/`UPDATE`, **GIN-індекс** («слово → рядки») робить пошук швидким. У `@Entity` колонка не
+  мапиться — вона потрібна лише базі.
+- **Як шукаємо.** Нативний SQL (у JPQL немає FTS): `search_vector @@ plainto_tsquery('simple', :q)`,
+  сортування `ORDER BY ts_rank(...) DESC`. Кілька слів у запиті з'єднуються через «І» і звужують результат.
+- **Чим кращий за `LIKE`.** Шукає **слово**, а не підрядок («ремін» не знайде «ремінь», а
+  `LIKE '%ремін%'` знайшов би й «стремінь»); не залежить від регістру; ранжує за релевантністю;
+  використовує індекс, а `LIKE '%...%'` перебирає всю таблицю.
+- **Фільтр** — JPQL `@Query` з опційними параметрами `(:p IS NULL OR ...)` (категорія й рука), а
+  похідний метод `findAllByOrderByIdAsc` — для звичайного переліку.
+
+### Тести репозиторію: `@DataJpaTest` (ПЗ 2.5)
+
+`EquipmentJpaRepositoryDataJpaTest` — зріз лише JPA-шару проти **реального PostgreSQL**
+(Testcontainers, `@ServiceConnection`), бо `@AutoConfigureTestDatabase(replace = NONE)` вимикає
+підміну на вбудовану БД. Кожен тест у транзакції, що **відкочується**; `@BeforeEach` прибирає
+seed-дані, кожен тест сам створює свої записи → тести автономні. Перевіряється: пошук за словом
+(а не підрядком), за брендом/описом, кілька слів звужують, **порядок за `ts_rank`** (запис, де слово
+частіше й у назві, — вище), тригер при оновленні, пагінація (25 записів, `size=10` → 10, 3 сторінки),
+фільтри.
+
+### N+1
+
+Проблема N+1 виникає, коли в сутності є **лінивий зв'язок** (`@ManyToOne`/колекція): 1 запит на список
++ N запитів — по одному на зв'язок кожного рядка. Прибирають через `@EntityGraph(attributePaths = ...)`
+або `JOIN FETCH`. У `Equipment` зв'язків немає (усі поля — прості колонки однієї таблиці), тому
+перелік і так виконується **одним** `SELECT` — N+1 тут не виникає.
 
 ## Обробка помилок (ПЗ 1.5)
 
@@ -114,6 +150,7 @@ com.ua.armstore
 | Integration — наскрізний (`@SpringBootTest` + Testcontainers) | `EquipmentApiIntegrationTest` | повний цикл CRUD крізь усі шари до PostgreSQL; фільтри; 404 і 400; **пагінація** (25 записів, `size=10` → 10 у вмісті, `totalElements=25`, 3 сторінки); сортування `price,desc`; невідоме поле сортування → 400; VIEW і функція |
 | Integration — репозиторій (Testcontainers) | `EquipmentRepositoryIntegrationTest` | підставлено саме JPA-адаптер (`@Primary`); id генерує БД; JPQL-фільтри з `null`; `Page` із сортуванням |
 | Integration — міграції | `LiquibaseMigrationIntegrationTest` | на чистій БД застосовано всі changeSet'и; таблиця, VIEW і функція існують |
+| Зріз JPA (`@DataJpaTest` + Testcontainers) | `EquipmentJpaRepositoryDataJpaTest` | ПЗ 2.5: FTS за словом / не підрядком, кілька слів, релевантність `ts_rank`, тригер, пагінація, фільтри |
 
 **Автономність:** усі тести з БД успадковують `AbstractIntegrationTest` (один спільний контейнер
 PostgreSQL на прогін, `@DynamicPropertySource`). Перед кожним тестом `repository.deleteAll()`

@@ -43,6 +43,11 @@ public class JpaEquipmentRepositoryAdapter implements EquipmentRepository {
     }
 
     @Override
+    public List<Equipment> searchFullText(String query) {
+        return jpa.searchFullText(query);
+    }
+
+    @Override
     public List<Equipment> findBudget() {
         return jpa.findBudgetView();
     }

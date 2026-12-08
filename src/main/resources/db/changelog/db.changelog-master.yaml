@@ -13,3 +13,5 @@ databaseChangeLog:
       file: db/changelog/changes/002-seed-equipment.yaml
   - include:
       file: db/changelog/changes/003-view-and-function.yaml
+  - include:
+      file: db/changelog/changes/004-fts-search-vector.yaml

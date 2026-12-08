@@ -28,7 +28,8 @@ class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
                 "001-create-equipment",
                 "002-seed-equipment",
                 "003-create-budget-view",
-                "003-create-count-function");
+                "003-create-count-function",
+                "004-fts-search-vector");
     }
 
     @Test

@@ -51,6 +51,14 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
+    public List<EquipmentCardDto> search(String query) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        return repository.searchFullText(query.trim()).stream().map(mapper::toCard).toList();
+    }
+
+    @Override
     public List<EquipmentCardDto> findBudget() {
         return repository.findBudget().stream().map(mapper::toCard).toList();
     }

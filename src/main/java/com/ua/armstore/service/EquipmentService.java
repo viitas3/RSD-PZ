@@ -16,6 +16,9 @@ public interface EquipmentService {
     /** ПЗ 2.3: сторінка карток з метаданими; фільтри ті самі, сортування — з Pageable. */
     PageDto<EquipmentCardDto> findPage(String category, String hand, Pageable pageable);
 
+    /** ПЗ 2.5: повнотекстовий пошук (порожній запит — порожній результат). */
+    List<EquipmentCardDto> search(String query);
+
     /** ПЗ 2.3 (оглядово): бюджетне спорядження з SQL-view. */
     List<EquipmentCardDto> findBudget();
 

@@ -48,6 +48,19 @@ public interface EquipmentJpaRepository extends JpaRepository<Equipment, Long> {
     Page<Equipment> findPage(@Param("category") String category, @Param("hand") String hand,
                              Pageable pageable);
 
+    /**
+     * ПЗ 2.5: ПОВНОТЕКСТОВИЙ ПОШУК — лише нативним SQL (у JPQL немає операторів FTS).
+     * plainto_tsquery — сирий текст -> tsquery (слова через логічне «І»: кілька слів звужують результат);
+     * @@ — чи відповідає документ (tsvector) запиту; ts_rank — оцінка релевантності для сортування.
+     * Шукає за СЛОВОМ, а не підрядком (на відміну від LIKE) і використовує GIN-індекс.
+     */
+    @Query(value = """
+            SELECT * FROM equipment
+            WHERE search_vector @@ plainto_tsquery('simple', :q)
+            ORDER BY ts_rank(search_vector, plainto_tsquery('simple', :q)) DESC, id
+            """, nativeQuery = true)
+    List<Equipment> searchFullText(@Param("q") String q);
+
     /** НАТИВНИЙ SQL: читаємо VIEW як звичайну таблицю (view містить усі колонки equipment). */
     @Query(value = "SELECT * FROM equipment_budget ORDER BY price", nativeQuery = true)
     List<Equipment> findBudgetView();
