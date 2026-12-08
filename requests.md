@@ -1,4 +1,4 @@
-# Приклади запитів — ArmStore (ПЗ 1.3 CRUD, ПЗ 1.5 помилки, ПЗ 2.3–2.5 PostgreSQL, пагінація, пошук)
+# Приклади запитів — ArmStore (ПЗ 1.3 CRUD, ПЗ 1.5 помилки, ПЗ 2.3–2.5 PostgreSQL, пагінація, пошук, ПЗ 2.6 MongoDB)
 
 Застосунок має бути запущений: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`)
 або клас `ArmstoreApplication` в IDE. Порт 8080. Потрібен запущений Docker (PostgreSQL).
@@ -212,3 +212,59 @@ curl "http://localhost:8080/api/equipment/search?q=irongrip"
 ```
 
 > Дві сторінки переліку (`page=0`, `page=1`) — приклади 11–12; фільтр — приклади 2 і 14.
+
+---
+
+# ПЗ 2.6 — відгуки в MongoDB
+
+## 22. Додати відгук → 201
+
+```bash
+curl -i -X POST http://localhost:8080/api/equipment/1/reviews \
+  -H "Content-Type: application/json" \
+  -d '{ "author": "Іван", "rating": 5, "text": "Стіл не хитається навіть на важких поєдинках", "usedFor": "змагання" }'
+```
+Очікувано: `HTTP/1.1 201`, у тілі `id` — рядок (ObjectId MongoDB), `replies: []`.
+
+## 23. Перелік відгуків (найновіші спершу) → 200
+
+```bash
+curl http://localhost:8080/api/equipment/1/reviews
+```
+
+## 24. Відгук до неіснуючого спорядження → 404
+
+```bash
+curl -i -X POST http://localhost:8080/api/equipment/999/reviews \
+  -H "Content-Type: application/json" \
+  -d '{ "author": "Іван", "rating": 5, "text": "Текст" }'
+```
+
+## 25. Порожній текст / оцінка поза 1–5 → 400
+
+```bash
+curl -i -X POST http://localhost:8080/api/equipment/1/reviews \
+  -H "Content-Type: application/json" \
+  -d '{ "author": "Іван", "rating": 6, "text": "" }'
+```
+Очікувано: `400`, у `details` — `rating: оцінка від 1 до 5` і `text: текст відгуку обов'язковий`.
+
+## 26. Відповідь на відгук (вкладений документ) → 201
+
+```bash
+curl -i -X POST http://localhost:8080/api/reviews/<id-відгуку>/replies \
+  -H "Content-Type: application/json" \
+  -d '{ "author": "Магазин", "text": "Дякуємо за відгук!" }'
+```
+
+## 27. Пошук за вкладеним полем: де відповідав «Магазин»
+
+```bash
+curl "http://localhost:8080/api/reviews?replyAuthor=Магазин"
+```
+
+## 28. Видалити відгук → 204 (повторно → 404)
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/reviews/<id-відгуку>
+```

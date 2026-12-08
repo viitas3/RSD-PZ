@@ -1,6 +1,7 @@
 package com.ua.armstore.web;
 
 import com.ua.armstore.exception.EquipmentNotFoundException;
+import com.ua.armstore.exception.ReviewNotFoundException;
 import com.ua.armstore.web.dto.ErrorResponse;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.data.mapping.PropertyReferenceException;
@@ -19,6 +20,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EquipmentNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(EquipmentNotFoundException ex) {
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage());
+    }
+
+    /** ПЗ 2.6: відгук (документ MongoDB) не знайдено. */
+    @ExceptionHandler(ReviewNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleReviewNotFound(ReviewNotFoundException ex) {
         return new ErrorResponse(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage());
     }
 

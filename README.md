@@ -7,8 +7,9 @@
 - **ПЗ 1.5** — валідація, глобальна обробка помилок, тести трьох рівнів.
 - **ПЗ 2.3** — PostgreSQL (Docker) + JPA, схема й дані через Liquibase, пагінація й сортування `/page`, VIEW і збережена функція, тести на Testcontainers.
 - **ПЗ 2.5** — повнотекстовий пошук `/search` (tsvector + GIN + тригер, `ts_rank`), тести репозиторію `@DataJpaTest`.
+- **ПЗ 2.6** (і самостійна 2.4) — відгуки на спорядження в **MongoDB** (polyglot persistence), вкладені відповіді, тести на Testcontainers.
 
-**Стек:** Spring Boot 3.4.x, Java 21, Maven, PostgreSQL 16 (Docker), Spring Data JPA, Liquibase, Testcontainers.
+**Стек:** Spring Boot 3.4.x, Java 21, Maven, PostgreSQL 16 + MongoDB 7 (Docker), Spring Data JPA, Spring Data MongoDB, Liquibase, Testcontainers.
 
 ## Структура
 
@@ -47,6 +48,11 @@ com.ua.armstore
 | DELETE | `/api/equipment/{id}` | 204 або 404 |
 | GET | `/api/equipment/page?page=&size=&sort=` | сторінка карток `PageDto` (+ ті самі фільтри); типово size=10, sort=id |
 | GET | `/api/equipment/search?q=...` | повнотекстовий пошук за словами (назва, бренд, опис), від найрелевантнішого |
+| GET | `/api/equipment/{id}/reviews` | ПЗ 2.6: відгуки спорядження з MongoDB, найновіші спершу (404, якщо спорядження немає) |
+| POST | `/api/equipment/{id}/reviews` | додати відгук → 201; 404 — спорядження немає; 400 — порожній текст / оцінка поза 1–5 |
+| POST | `/api/reviews/{reviewId}/replies` | додати вкладену відповідь до відгуку → 201; 404 — відгуку немає |
+| GET | `/api/reviews?replyAuthor=...` | відгуки, де відповідав цей автор (запит за вкладеним полем) |
+| DELETE | `/api/reviews/{reviewId}` | видалити відгук → 204; 404 — немає |
 | GET | `/api/equipment/budget` | бюджетне спорядження з SQL-view `equipment_budget` (ціна < 1000) |
 | GET | `/api/equipment/count?category=...` | кількість у категорії — збережена функція `count_equipment_by_category` |
 
@@ -54,7 +60,7 @@ com.ua.armstore
 
 Потрібні **Java 21** і запущений **Docker Desktop**.
 
-1. **БД.** Запуск `ArmstoreApplication` з IntelliJ сам піднімає PostgreSQL з `docker-compose.yml`
+1. **БД.** Запуск `ArmstoreApplication` з IntelliJ сам піднімає PostgreSQL і MongoDB з `docker-compose.yml`
    (залежність `spring-boot-docker-compose`). Вручну: `docker compose up -d`.
 2. **Застосунок:** `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`) або Run в IDE.
    Liquibase на чистій БД сам створює таблицю, 20 стартових записів, VIEW і функцію.
@@ -119,6 +125,35 @@ seed-дані, кожен тест сам створює свої записи �
 або `JOIN FETCH`. У `Equipment` зв'язків немає (усі поля — прості колонки однієї таблиці), тому
 перелік і так виконується **одним** `SELECT` — N+1 тут не виникає.
 
+## Відгуки в MongoDB — polyglot persistence (ПЗ 2.6)
+
+Основний каталог (`Equipment`) лишається в **PostgreSQL**, а **відгуки** — у **MongoDB**
+(колекція `equipment_reviews`, клас `Review` з `@Document`, `@Id` → `_id`).
+
+**Чому саме відгуки — у Mongo, а не в Postgres:**
+- **Гнучка структура.** Відгук — це «записка» з різним набором полів: в одного є `usedFor`
+  («тренування», «змагання»), в іншого немає; згодом можуть з'явитися фото, плюси/мінуси тощо.
+  Документу не потрібна наперед оголошена схема й міграції на кожне нове поле.
+- **Вкладені дані без JOIN.** Відповіді (`replies`) зберігаються **всередині** документа відгуку:
+  відгук разом з усією гілкою відповідей читається й пишеться одним документом, без окремої таблиці.
+- **Не потрібні транзакції й зв'язки з каталогом.** Відгуки лише читають і додають; ціни, наявність,
+  пошук і звіти — у Postgres, де важливі схема, обмеження й транзакції.
+
+**Узгодженість двох сховищ.** Між Postgres і Mongo **немає зовнішнього ключа**: `equipmentId` у
+відгуку — звичайне поле. Тому узгодженість забезпечує **код**: `ReviewServiceImpl` перед
+додаванням/читанням відгуків перевіряє, що спорядження існує в Postgres, інакше — 404.
+(Обмеження: при видаленні спорядження його відгуки в Mongo лишаються — їх недоступно через API,
+бо `GET .../reviews` повертає 404; прибирання «сиріт» — окрема задача.)
+
+**Репозиторій.** `ReviewRepository extends MongoRepository<Review, String>` — готовий CRUD плюс
+похідні методи: `findByEquipmentIdOrderByCreatedAtDesc`, `countByEquipmentId` і запит **за
+вкладеним полем** `findByRepliesAuthorOrderByCreatedAtDesc` (`replies.author`).
+
+**Тести.** `ReviewApiIntegrationTest` — реальні Postgres + Mongo (Testcontainers, singleton у
+`AbstractIntegrationTest`), перед кожним тестом чистяться **обидва** сховища. Методи тестів
+виконуються у **випадковому порядку** (`junit-platform.properties`, `MethodOrderer$Random`) —
+перевірка автономності. `ReviewServiceImplTest` — модульний (Mockito).
+
 ## Обробка помилок (ПЗ 1.5)
 
 Усі помилки повертаються в єдиному форматі `ErrorResponse`:
@@ -150,6 +185,8 @@ seed-дані, кожен тест сам створює свої записи �
 | Integration — наскрізний (`@SpringBootTest` + Testcontainers) | `EquipmentApiIntegrationTest` | повний цикл CRUD крізь усі шари до PostgreSQL; фільтри; 404 і 400; **пагінація** (25 записів, `size=10` → 10 у вмісті, `totalElements=25`, 3 сторінки); сортування `price,desc`; невідоме поле сортування → 400; VIEW і функція |
 | Integration — репозиторій (Testcontainers) | `EquipmentRepositoryIntegrationTest` | підставлено саме JPA-адаптер (`@Primary`); id генерує БД; JPQL-фільтри з `null`; `Page` із сортуванням |
 | Integration — міграції | `LiquibaseMigrationIntegrationTest` | на чистій БД застосовано всі changeSet'и; таблиця, VIEW і функція існують |
+| Integration — MongoDB (Testcontainers) | `ReviewApiIntegrationTest` | ПЗ 2.6: відгук → перелік (найновіші спершу); 404 для неіснуючого спорядження (і нічого не збережено); 400; вкладена відповідь і пошук за `replies.author`; видалення |
+| Unit (Mockito) | `ReviewServiceImplTest` | перевірка існування спорядження перед записом у Mongo; вкладені відповіді; 404 при видаленні |
 | Зріз JPA (`@DataJpaTest` + Testcontainers) | `EquipmentJpaRepositoryDataJpaTest` | ПЗ 2.5: FTS за словом / не підрядком, кілька слів, релевантність `ts_rank`, тригер, пагінація, фільтри |
 
 **Автономність:** усі тести з БД успадковують `AbstractIntegrationTest` (один спільний контейнер

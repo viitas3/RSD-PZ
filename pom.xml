@@ -46,6 +46,12 @@
             <artifactId>liquibase-core</artifactId>
         </dependency>
 
+        <!-- ПЗ 2.6: MongoDB (документна БД) для відгуків на спорядження -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+        </dependency>
+
         <!-- Під час запуску з IDE Spring Boot сам виконує `docker compose up` для docker-compose.yml
              (у тестах вимкнено — там Testcontainers). -->
         <dependency>
@@ -74,6 +80,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- ПЗ 2.6: реальний MongoDB у контейнері для інтеграційних тестів -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mongodb</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

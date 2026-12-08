@@ -1,4 +1,4 @@
-# PostgreSQL для застосунку ArmStore (ПЗ 2.3).
+# Сховища застосунку ArmStore: PostgreSQL (ПЗ 2.3) + MongoDB (ПЗ 2.6).
 # Під час запуску ArmstoreApplication з IDE Spring Boot сам піднімає цей compose
 # (залежність spring-boot-docker-compose). Вручну:
 #   Запуск:   docker compose up -d
@@ -22,5 +22,15 @@ services:
       timeout: 3s
       retries: 10
 
+  # ПЗ 2.6: MongoDB — документна БД для відгуків (polyglot persistence)
+  mongo:
+    image: mongo:7
+    container_name: armstore-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - armstore-mongodata:/data/db
+
 volumes:
   armstore-pgdata:
+  armstore-mongodata:

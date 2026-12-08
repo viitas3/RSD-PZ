@@ -9,6 +9,11 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:armstore}
     password: ${SPRING_DATASOURCE_PASSWORD:armstore}
 
+  # ПЗ 2.6: MongoDB — відгуки (колекція equipment_reviews). Основні дані лишаються в PostgreSQL.
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/armstore}
+
   # Схему й стартові дані створює Liquibase (міграції), а не Hibernate.
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
