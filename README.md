@@ -60,7 +60,9 @@ com.ua.armstore
    Liquibase на чистій БД сам створює таблицю, 20 стартових записів, VIEW і функцію.
 3. **Тести:** `./mvnw test` — Testcontainers сам запускає окремий PostgreSQL у Docker.
 
-Старий режим без БД: `--spring.profiles.active=inmemory` (сховище в пам'яті + сидер на 5 записів).
+In-memory сховище з Модуля 1 лишилось у коді як **друга реалізація того самого інтерфейсу**
+(`@Profile("inmemory")`) — демонстрація DIP. Основною є JPA-реалізація (`@Primary`), тож застосунок
+працює з PostgreSQL; для тестів Модуля 2 потрібен запущений Docker.
 
 Приклади запитів — у [requests.md](requests.md).
 
