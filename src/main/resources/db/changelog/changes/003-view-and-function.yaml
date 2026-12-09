@@ -1,0 +1,36 @@
+# Зміна 003 (ОГЛЯДОВО) — SQL-view (VIEW) і збережена функція.
+#
+# Міграцією можна створювати не лише таблиці, а й VIEW та функції. Застосунок читає їх
+# нативними запитами (@Query(nativeQuery = true)) — див. EquipmentJpaRepository.
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-budget-view
+      author: armstore
+      changes:
+        # VIEW «бюджетне спорядження»: усе, що дешевше за 1000.
+        # VIEW — збережений іменований запит, який читається як звичайна таблиця.
+        # Містить усі колонки equipment, тому JPA може змапити рядки на сутність Equipment.
+        - createView:
+            viewName: equipment_budget
+            replaceIfExists: true
+            selectQuery: >
+              SELECT id, name, brand, price, category, material, weight_kg,
+                     image_url, description, hand
+              FROM equipment
+              WHERE price < 1000
+
+  - changeSet:
+      id: 003-create-count-function
+      author: armstore
+      changes:
+        # Збережена функція: кількість спорядження в категорії (без урахування регістру).
+        - createProcedure:
+            dbms: postgresql
+            procedureName: count_equipment_by_category
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION count_equipment_by_category(cat text)
+              RETURNS bigint
+              LANGUAGE sql
+              AS $$
+                SELECT count(*) FROM equipment WHERE lower(category) = lower(cat);
+              $$;

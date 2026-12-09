@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: armstore
+
+  # Підключення до PostgreSQL (БД — у Docker, див. docker-compose.yml).
+  # Значення можна перевизначити змінними оточення.
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/armstore}
+    username: ${SPRING_DATASOURCE_USERNAME:armstore}
+    password: ${SPRING_DATASOURCE_PASSWORD:armstore}
+
+  # Схему й стартові дані створює Liquibase (міграції), а не Hibernate.
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      # validate: Hibernate НЕ створює таблиці, а лише перевіряє, що схема (від Liquibase)
+      # збігається з @Entity. Якщо ні — застосунок не стартує.
+      ddl-auto: validate
+    open-in-view: false   # без OSIV: сесія живе лише в межах @Transactional-методів сервісу
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    serialization:
+      indent-output: true
+
+server:
+  port: 8080

@@ -1,0 +1,15 @@
+# Головний набір змін Liquibase (master changelog) — ПЗ 2.3.
+#
+# Єдина «точка входу» для міграцій: Spring Boot читає цей файл і застосовує підключені
+# через include зміни у заданому порядку. Один файл = одна зміна.
+#
+# Кожен застосований changeSet фіксується в службовій таблиці DATABASECHANGELOG (разом із
+# контрольною сумою), тому повторно не виконується. DATABASECHANGELOGLOCK не дає двом процесам
+# мігрувати схему одночасно. Змінювати вже застосований changeSet НЕ можна — лише додавати нові.
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-equipment.yaml
+  - include:
+      file: db/changelog/changes/002-seed-equipment.yaml
+  - include:
+      file: db/changelog/changes/003-view-and-function.yaml

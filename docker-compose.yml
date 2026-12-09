@@ -1,0 +1,26 @@
+# PostgreSQL для застосунку ArmStore (ПЗ 2.3).
+# Під час запуску ArmstoreApplication з IDE Spring Boot сам піднімає цей compose
+# (залежність spring-boot-docker-compose). Вручну:
+#   Запуск:   docker compose up -d
+#   Зупинка:  docker compose down            (том лишається — дані зберігаються)
+#   Скинути:  docker compose down -v         (видалити том разом із даними)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: armstore-postgres
+    environment:
+      POSTGRES_DB: armstore
+      POSTGRES_USER: armstore
+      POSTGRES_PASSWORD: armstore
+    ports:
+      - "5432:5432"
+    volumes:
+      - armstore-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U armstore -d armstore"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  armstore-pgdata:
